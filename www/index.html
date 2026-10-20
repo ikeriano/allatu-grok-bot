@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>¡Allá tú!</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/juego.css"><link rel="stylesheet" href="css/menu.css"></head><body>
+<div id="app">
+ <canvas id="c3d"></canvas>
+ <video id="vid" playsinline muted preload="auto" src="vid/abrir.mp4"></video>
+ <div id="menu" class="scr"><div id="mscr"></div><div class="mver">v1.0 · Ikeriano</div></div>
+ <input id="fMus" type="file" accept="audio/*" class="hide">
+ <div id="game" class="scr hide">
+  <div id="top"><span id="ronda"></span><span id="turno" class="hide"></span><span class="grow"></span><span id="mia"></span><button id="bSalir">✕</button></div>
+  <div id="cajas"></div>
+  <div id="panel"><div class="pt"><i>¡</i>ALLÁ TÚ<i>!</i></div><div class="cols"><div class="c L"></div><div class="c R"></div><div id="oferta" class="hide"></div></div></div>
+  <div id="msg"></div>
+  <div id="sub"></div>
+  <div id="tap">Toca para seguir ▸</div>
+ </div>
+</div>
+<script src="js/textos.js"></script><script src="js/juego.js"></script><script src="js/menu.js"></script>
+<script type="module" src="js/escena3d.js"></script>
+</body></html>
