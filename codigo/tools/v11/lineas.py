@@ -1,0 +1,102 @@
+# ¡Allá tú! 1.1 PRUEBA · frases nuevas (🆕 INVENTADO, texto propio). Piper es_ES:
+#  J = Jesús (davefx, como en la 1.0) · B = banquero (carlfm x_low) · F = voz en off / Marga / Toñi (sharvard F) · M = Rober, regidor (sharvard M)
+L = {
+# --- juego / multijugador / modos ---
+'x_elige':('J','te toca. Elige una de las veinte cajas. Será tuya durante todo el juego, así que piénsatelo bien.'),
+'x_gana':('J','¡enhorabuena! Eres quien más dinero se lleva hoy a casa.'),
+'x_jug1':('J','Jugador uno.'),'x_jug2':('J','Jugador dos.'),'x_jug3':('J','Jugador tres.'),'x_jug4':('J','Jugador cuatro.'),
+'x_entreno':('J','Esto es un entrenamiento. Juega tranquilo: te enseño la media de lo que queda en cada oferta, y aquí no se gana ni se pierde nada.'),
+'x_entreno_fin':('J','Fin del entrenamiento. Ya estás listo para jugar de verdad.'),
+'x_rapida':('J','Partida rápida. Las cajas se abren sin animación, así que vamos al grano.'),
+'x_multi':('J','Multijugador. Tú decides quién juega: personas en este móvil, o personajes del programa. Cada uno juega su partida por turnos.'),
+'x_casting':('J','¡Bienvenido al casting de Allá tú! Dime cómo te llamas, de dónde eres y cómo vienes vestido, y te guardo un sitio en el plató.'),
+'x_casting_ok':('J','¡Perfecto! Ya estás apuntado. En la próxima partida, el concursante eres tú.'),
+'x_camlibre':('J','Cámara libre. Mueve la cámara por donde quieras, haz fotos y graba tus propias tomas.'),
+'x_paseo':('J','Pasa, pasa, que te enseño el plató. Toca los sitios de abajo, o arrastra para mirar alrededor.'),
+'x_opc':('J','Aquí puedes cambiarlo todo a tu gusto.'),
+'x_hola':('J','¡Hola! Bienvenido a Allá tú. ¿Qué te apetece hacer hoy?'),
+# --- making of ---
+'mk_1':('J','Bienvenidos al making of de Allá tú. Os voy a contar cómo se hace esto.'),
+'mk_2':('J','Lo primero, las veinte cajas. Antes de grabar, el notario mete en cada una un sobre con una cantidad, y las cierra delante de todo el equipo.'),
+'mk_3':('F','Ni Jesús sabe lo que hay dentro. Bueno, él dice que lo adivina por el peso. No es verdad.'),
+'mk_4':('J','Luego está el panel morado. Cada vez que abres una caja, alguien en realización apaga esa cantidad. Si se equivoca, repetimos.'),
+'mk_5':('J','Y el teléfono. El banquero está en una sala de arriba, con un café, una calculadora y muy mala leche.'),
+'mk_6':('B','Eso no es verdad. La calculadora es nueva.'),
+'mk_7':('J','Y así, con mucho cariño y mucha paciencia, se hace cada programa. ¡Gracias por venir!'),
+# --- entresijos ---
+'en_1':('J','Entresijos de Allá tú. Hoy os cuento algún secretillo del plató.'),
+'en_2':('J','Las cajas pesan todas igual. Da igual que dentro haya diez céntimos o seiscientos mil euros.'),
+'en_3':('J','El suelo rosa brilla tanto porque lo enceran cada mañana. Más de una vez he hecho una entrada patinando.'),
+'en_4':('J','¿Y la oferta del banquero? Mira lo que queda en el panel. Cuantas más cajas grandes quedan, más alta te la pone. Al principio te ofrece poquito, y al final se estira.'),
+'en_5':('J','Y el último secreto: este teléfono no tiene cable. El banquero llama igual. Es magia de la tele.'),
+# --- entrenamientos ---
+'tr_1':('M','¡Ensayo general! Jesús, a tu marca, que empezamos.'),
+'tr_2':('J','Venga, vamos a ensayar la apertura. Caja número siete… ¡adentro!'),
+'tr_3':('M','Muy bien. Ahora el teléfono. Suena, lo coges, miras a cámara dos, y pones cara de interesante.'),
+'tr_4':('J','¿Cara de interesante? Yo siempre tengo cara de interesante.'),
+'tr_5':('M','Perfecto. Y ahora, la frase.'),
+'tr_6':('J','¿Vendes, o no vendes?'),
+'tr_7':('M','¡Eso es! Ensayo terminado. Cinco minutos y grabamos.'),
+# --- fuera de cámaras ---
+'fu_1':('F','Fuera de cámaras. Estamos en la pausa, y Jesús no para quieto.'),
+'fu_2':('F','Jesús, ven un momento, que te brilla la frente. Un poquito de polvos y listo.'),
+'fu_3':('J','Marga, ¿otra vez? Si me has pintado hace diez minutos.'),
+'fu_4':('F','Con estos focos, cariño, aquí brilla hasta el teléfono.'),
+'fu_5':('M','Atención, que volvemos. Tres, dos, uno… ¡dentro!'),
+'fu_6':('J','¡Y seguimos en Allá tú!'),
+# --- tomas falsas ---
+'tf_1':('F','Tomas falsas de Allá tú.'),
+'tf_2':('J','Y ahora, abre la caja número… ¿cuántas había? ¿Veinte? ¿Veintidós? Ay, que me lío.'),
+'tf_3':('M','¡Corten! Son veinte, Jesús. Veinte.'),
+'tf_4':('J','Esa caja que tienes ahí, la número quince, la niña bonita… Uy, esta tapa no se abre. Está atascada.'),
+'tf_5':('J','Ring, ring… ¿Sí? ¿Banquero? ¿Cómo que se ha equivocado? ¿Que esto no es la pizzería?'),
+'tf_6':('B','Perdone, ¿una cuatro quesos para la mesa del presentador?'),
+'tf_7':('J','¿Vendes, o no vendas? Ay, ¿vendas? Que esto no es un hospital. Venga, otra vez.'),
+'tf_8':('M','Vamos otra vez desde arriba. ¡Y que nadie pida más pizzas!'),
+# --- cámara oculta ---
+'co_1':('F','Cámara oculta. Hoy el banquero le gasta una broma a Jesús. Que no se entere.'),
+'co_2':('J','Ha sonado el teléfono. ¿Sí? Dígame, banquero.'),
+'co_3':('B','Esta vez no te llamo por el concursante. Te llamo por ti. Te compro el jersey azul. Mil euros.'),
+'co_4':('J','¿Mi jersey? ¡Pero si es mi jersey de la suerte! No vendo.'),
+'co_5':('B','Dos mil euros, y te dejo el teléfono de regalo.'),
+'co_6':('J','Bueno… ¿y tú qué harías? ¿Vendo o no vendo?'),
+'co_7':('F','¡Inocente, inocente! Estás en la cámara oculta de Allá tú.'),
+'co_8':('J','Ya decía yo que esa oferta era demasiado buena. Muy graciosos, de verdad.'),
+# --- promos ---
+'pr_1':('F','Veinte cajas. Un teléfono. Y una pregunta que te va a quitar el sueño.'),
+'pr_2':('J','¿Vendes, o no vendes?'),
+'pr_3':('F','Allá tú, el juego. Ahora en tu móvil, con Jesús Vázquez y el banquero de siempre.'),
+'pr_4':('F','¿Quieres salir en el programa? Apúntate al casting desde el menú. A lo mejor la próxima caja es la tuya.'),
+'pr_5':('J','¡Os espero en el plató! Allá tú.'),
+# --- publicidad ---
+'pu_0':('F','Publicidad.'),
+'pu_1':('F','Cajas Cartonsa. Tan bien cerradas que ni el notario las puede abrir.'),
+'pu_2':('F','Teléfonos Ring Ring. Para cuando el banquero llama, y tú no quieres contestar.'),
+'pu_3':('F','Jerseys El Pico. El jersey azul que le queda bien a todo el mundo. Bueno, a casi todo el mundo.'),
+'pu_4':('F','Volvemos con Allá tú.'),
+# --- lo mejor ---
+'lm_0':('J','Lo mejor de Allá tú. Momentos recreados aquí, en el plató.'),
+'lm_1':('J','Queda una caja grande en el panel, los seiscientos mil euros. Y la concursante dice que no al banquero, otra vez.'),
+'lm_2':('J','¡Y en su caja estaban los seiscientos mil euros! ¡Qué barbaridad!'),
+'lm_3':('J','Este concursante vendió por cuatro mil euros. Y en su caja… diez céntimos. ¡Negocio redondo!'),
+'lm_4':('J','Y aquí, el cambio más famoso. Se quedaba con su caja, pero en el último momento la cambia.'),
+'lm_5':('J','La caja que dejó tenía cinco euros. ¡Acertó de lleno!'),
+# --- antena ---
+'ap_1':('F','Estás viendo AntenaPlayStation. A continuación, Allá tú.'),
+}
+# nombres estilo Buzz! (Jesús los dice). Personajes 🆕 INVENTADO incluidos.
+NOMBRES = '''Iker Ikeriano Aitor Ainhoa Alejandro Alba Álvaro Ana Andrea Antonio Ángel Ángela Adrián Alicia Alberto Amparo Arturo Beatriz Belén Borja Carlos Carmen Carla Celia Cristina Cristian Daniel David Diego Dolores Eduardo Elena Emilio Enrique Eva Fernando Francisco Gabriel Gloria Gonzalo Guillermo Hugo Inés Irene Isabel Iván Jaime Javier Jesús Jorge José Josefa Juan Juana Julia Julián Lara Laura Leire Lola Lucas Lucía Luis Manolo Manuel Marga María Marina Mario Marta Martín Mateo Miguel Mónica Natalia Nerea Nicolás Noelia Nuria Óscar Pablo Paco Patricia Paula Pedro Pepa Pepe Pilar Rafael Raquel Ramón Raúl Ricardo Roberto Rocío Rosa Rubén Samuel Santiago Sara Sergio Silvia Sofía Sonia Susana Teresa Tomás Toñi Unai Valeria Vanesa Víctor Vicente Yolanda Íñigo Mikel Jon Ane Maite Rober Juanra Abuela Abuelo Mamá Papá Tito Tita'''.split()
+L.update({
+'vj_hola':('J','¡Bienvenido a Allá tú, el videojuego! Elige un maletín: el del euro para jugar, y el de la rueda para las opciones.'),
+'vj_tokens':('J','Os presento… ¡los tokens! Por cada cinco mil euros que ganes en una partida, te llevas un token. Junta tokens y dinero para desbloquear siete modos de juego nuevos.'),
+'vj_perfil':('J','¿Quién juega hoy? Elige tu perfil, o crea uno nuevo. Aquí se guardan todas tus partidas.'),
+'vj_elige':('J','Veintidós cajas, veintidós provincias. Elige tu caja: será tuya hasta el final.'),
+'vj_ronda':('J','Venga, a abrir cajas. Te digo cuántas faltan para la próxima oferta.'),
+'vj_negra':('J','¡Ojo! Ha salido la caja negra. Nadie sabe lo que había dentro hasta ahora.'),
+'vj_tokens_g':('J','¡Muy bien! Te llevas tokens para tu perfil.'),
+'vj_bloq':('J','Este modo todavía está bloqueado. Sigue jugando y juntando tokens.'),
+'vj_comunidad':('J','La comunidad de la suerte. Adivina qué comunidad se esconde en la caja. Si aciertas a la primera, diez mil euros.'),
+'vj_com_ok':('J','¡Has acertado! ¡Enhorabuena!'),
+'vj_com_ko':('J','¡Uy, no es esa! Te queda otra oportunidad, entre cuatro comunidades.'),
+'vj_com_fin':('J','Lo siento, no era esa. Otra vez será.'),
+})

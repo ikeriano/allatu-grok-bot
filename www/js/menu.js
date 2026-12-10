@@ -26,26 +26,53 @@ function sel(lbl,vals,get,set){ const r=el('div','orow'); r.appendChild(el('labe
 function caja(){ M.innerHTML=''; const box=el('div','mbox'); const lg=el('div','logo',LOGO()); lg.appendChild(el('div','mtag','EL JUEGO · 3D')); const c=el('div','col'); box.append(lg,c); M.appendChild(box); return c; }
 function camMenu(){ const e=window.ESC; if(e){ e.camara('menu'); e.fiesta(true); } }
 let pant='title';
-function ir(p){ pant=p; camMenu(); vzm.pause(); const c=p=='title'?null:caja();
+function ir(p){ pant=p; camMenu(); vzm.pause(); { const v=document.getElementById('vj'); if(v&&p!=='title') v.remove(); const x=document.getElementById('xcapa'); if(x) x.remove(); }
+  if(p=='title'&&window.VJ&&!QS2.get('dvd')){ M.innerHTML=''; VJ.titulo(); return; } if(p=='dvd') p='title';
+  const c=p=='title'?null:caja(); const NEW=' <span class="xnew">🆕 INVENTADO</span>'; const U={Bt,atras,el,sw,sel,ir};
+  if(c&&p!=='title'){ const bot=el('div','xbot'); const ch=el('button','xpill','💬 Chat · Foto / vídeo'); ch.onclick=e=>{ e.stopPropagation(); click(); window.EXTRAS&&EXTRAS.chat(); };
+    const an=el('button','xpill','📺 AntenaPlayStation <span class="xnew">🆕 INVENTADO</span>'); an.onclick=e=>{ e.stopPropagation(); click(); window.EXTRAS&&EXTRAS.escena('antena'); };
+    const vj=el('button','xpill gold','🕹️ El videojuego'); vj.onclick=e=>{ e.stopPropagation(); click(); window.VJ&&VJ.titulo(); }; bot.append(ch,an,vj); M.appendChild(bot); }
+  if(window.EXTRAS&&EXTRAS.pant[p]) return EXTRAS.pant[p](c,U);
+  const esc_=k=>()=>window.EXTRAS&&EXTRAS.escena(k);
   if(p=='title'){ M.innerHTML=''; const t=el('div','title',`<div class="wrapf">${LOGO()}</div><div class="tsub">El juego</div><div class="ttap">Toca para empezar</div>`);
     for(const [x,y,d,ch] of [[8,14,0,'💶'],[86,18,.4,'🎁'],[12,72,.8,'📞'],[88,70,1.2,'💶'],[50,6,.6,'⭐']]){ const h=el('div','corazon',ch); h.style.left=x+'%'; h.style.top=y+'%'; h.style.animationDelay=d+'s'; t.appendChild(h); }
     M.appendChild(t); const go=e=>{ e&&e.stopPropagation&&e.stopPropagation(); removeEventListener('keydown',go); musMenu(true); ir('main'); }; t.addEventListener('pointerup',go); addEventListener('keydown',go); musMenu(true); return; }
-  if(p=='main'){ c.append(Bt('Jugar','1 jugador o 2 jugadores, como en el DVD','red','▶',()=>ir('play')),
-      Bt('Opciones','Sonido, voz de Jesús, gráficos, pantalla completa','','⚙',()=>ir('options')),
+  if(p=='main'){ c.id='mcol'; c.append(Bt('Jugar','1 o 2 jugadores como en el DVD, entrenamiento, partida rápida…','red','▶',()=>ir('play')),
+      Bt('🕹️ ¡Allá tú! El videojuego'+NEW,'22 cajas, tokens, perfiles y 7 modos para desbloquear','gold','€',()=>VJ.titulo()),
+      Bt('👥 Multijugador'+NEW,'Tú eliges quién juega: personajes del juego y de 1 a 4 personas en este móvil, por turnos','','👥',()=>ir('multi')),
+      Bt('⭐ Lo mejor de ¡Allá tú!'+NEW,'Recreaciones en el plató: los 600.000 €, la mejor venta, el mejor cambio','','⭐',()=>ir('lomejor')),
+      Bt('📣 Promos'+NEW,'Promos en el plató con Jesús','','📣',esc_('promos')),
+      Bt('Publicidad'+NEW,'Pausa con anuncios inventados','','📺',esc_('publi')),
+      Bt('Cámara oculta'+NEW,'El banquero le gasta una broma a Jesús… ¡Inocente!','','🙈',esc_('oculta')),
+      Bt('Tomas falsas'+NEW,'Lapsus, tapas atascadas y la pizzería','','😂',esc_('tomas')),
+      Bt('Fuera de cámaras'+NEW,'Maquillaje, la pausa y el regidor','','🎥',esc_('fuera')),
+      Bt('Paseo por el plató'+NEW,'Pasea por el plató a pie','','🚶',()=>ir('paseo')),
+      Bt('Casting'+NEW,'Apúntate y sal como concursante al lado de Jesús','','🎙️',()=>ir('casting')),
+      Bt('Cámara libre'+NEW,'Vuela por el plató, haz fotos y graba tus tomas','','🎥',()=>ir('camlibre')),
+      Bt('Opciones','Sonido, voz de Jesús, gráficos, pantalla completa, rótulos, tienda','','⚙',()=>ir('options')),
       Bt('La historia de Allá tú','Jesús te cuenta la historia del programa','gold','📺',()=>ir('hist')),
+      Bt('🎬 Making of'+NEW,'Cómo se hace el programa','','🎬',esc_('making')),
+      Bt('🔍 Entresijos'+NEW,'Cajas, panel, teléfono y la oferta del banquero','','🔍',esc_('entresijos')),
+      Bt('🏋️ Entrenamientos en el plató'+NEW,'El equipo ensaya antes de grabar','','🏋️',esc_('entren')),
       Bt('Cómo se juega','Jesús te explica las reglas del DVD','','?',()=>ir('help')),
-      Bt('Créditos','','','★',()=>ir('credits'))); return; }
+      Bt('Créditos','','','★',()=>ir('credits')),
+      Bt('📀 Portada del DVD','La portada de la versión 1.0','','📀',()=>ir('dvd'))); return; }
   if(p=='play'){ c.append(el('h2','','Jugar'),
       Bt('1 jugador','Eliges tu caja entre 20, abres cajas y negocias con el banquero','gold','€',()=>JUEGO.partida(false)),
       Bt('2 jugadores','Cada uno juega su propia partida por turnos. Gana quien se lleve más','red','👥',()=>JUEGO.partida(true)),
+      Bt('🏋️ Entrenamiento'+NEW,'Jesús te enseña la media de lo que queda en cada oferta. No cuenta para nada','','🏋️',()=>{ JUEGO.partida(false,{modo:'entreno'}); setTimeout(()=>JUEGO.habla('x_entreno'),50); }),
+      Bt('⚡ Partida rápida'+NEW,'Las cajas se abren sin animación','','⚡',()=>JUEGO.partida(false,{modo:'rapida'})),
+      Bt('👥 Multijugador'+NEW,'De 1 a 4 personas o personajes, por turnos','','👥',()=>ir('multi')),
+      Bt('🕹️ El videojuego · 22 cajas'+NEW,'Tokens, perfiles y 7 modos para desbloquear','gold','€',()=>VJ.titulo()),
       atras('main')); return; }
   if(p=='options') return opciones(c);
   if(p=='hist') return historia(c);
   if(p=='help') return como(c);
   if(p=='credits'){ c.className='col text'; c.append(el('h2','','Créditos'), el('div','mtext',`
-<p><b>¡Allá tú! · El juego</b> v1.0 — juego de fans hecho por <b>Ikeriano</b>.</p>
+<p><b>¡Allá tú! · El juego</b> v1.1 PRUEBA — juego de fans hecho por <b>Ikeriano</b>.</p>
 <p>Copia de la <b>edición en DVD interactivo de ¡Allá tú!</b>, presentada por <b>Jesús Vázquez</b>: 20 cajas, sus frases, las animaciones de apertura de las cajas, la sintonía y los efectos.</p>
 <p>Basado en el concurso <b>¡Allá tú!</b> de <b>Telecinco</b> (Gestmusic), versión española de <i>Deal or No Deal</i> (Endemol).</p>
+<p><b>v1.1 PRUEBA</b> 🆕: menú y extras como en ¡Ahora Caigo! (multijugador, casting, cámara libre, escenas, chat, tienda de monedas) y «El videojuego» con tokens y perfiles, inspirado en lo que Iker vio de @adrianvegatv. Todo lo nuevo va marcado 🆕 INVENTADO.</p>
 <p>Voz nueva en castellano de España con Piper (es_ES davefx), con las frases reales de Jesús en el DVD. No se ha clonado la voz de nadie.</p>
 <p>Plató 3D con Three.js (MIT). Cuerpo del presentador: Microsoft Rocketbox (MIT); cara de Jesús sacada de los fotogramas del DVD.</p>
 <p class="small">Juego no oficial, sin ánimo de lucro. Todas las marcas pertenecen a sus dueños.</p>`), atras('main')); return; }
@@ -74,6 +101,7 @@ function opciones(c){ c.appendChild(el('h2','','Opciones'));
   c.appendChild(el('h2','','Juego'));
   c.appendChild(sw('⚡ Abrir cajas rápido','rapido','Sin la animación del DVD al abrir cada caja'));
   c.appendChild(sw('🧮 Pista del banquero','pista','En cada oferta, enseña la media de lo que queda en el panel'));
+  window.EXTRAS&&EXTRAS.opciones(c,{sw,sel,el});
   c.appendChild(atras('main')); }
 async function lee(c,titulo,items){ c.className='col text'; c.append(el('h2','',titulo)); c.appendChild(el('div','hpres','<img src="img/jesus.jpg"><b style="color:#ffe600;font:900 16px Arial">Jesús Vázquez te lo cuenta</b>'));
   const tx=el('div','mtext'); const ps=items.map(h=>{ const p=el('p','',h.html); tx.appendChild(p); return p; }); c.append(tx, atras('main'));

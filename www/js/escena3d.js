@@ -103,14 +103,17 @@ function camara(n, inst) { if (!CAMS[n]) return; camA = n; tPos.set(...CAMS[n][0
 function caja(i) { const c = CJ[i]; if (!c) return; c.g.getWorldPosition(v3); camA = 'caja'; tPos.set(v3.x * 0.8, v3.y + 1.1, v3.z + 1.6); tLook.set(v3.x, v3.y + 0.4, v3.z); }
 // bucle (30 fps máx.)
 function rs() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 70 : 48; cam.updateProjectionMatrix(); } addEventListener('resize', rs); rs();
-let last = 0; const t0 = performance.now();
+let last = 0; const t0 = performance.now(); const FR = [];
 function loop(t) { requestAnimationFrame(loop); if (t - last < 32) return; last = t; const s = (t - t0) / 1000;
   if (camA == 'menu') { const a = s * 0.12; tPos.set(Math.sin(a) * 11, 5 + Math.sin(s * 0.3), Math.cos(a) * 11 + 1); }
-  cam.position.lerp(tPos, SNAP ? 1 : 0.06); look.lerp(tLook, SNAP ? 1 : 0.08); cam.lookAt(look);
+  if (!window.__camLibre) { cam.position.lerp(tPos, SNAP ? 1 : 0.06); look.lerp(tLook, SNAP ? 1 : 0.08); cam.lookAt(look); }
+  for (const f of FR) { try { f(s, t); } catch (e) { } }
   for (let i = anims.length - 1; i >= 0; i--) if (!anims[i](t)) anims.splice(i, 1);
   animaFiesta(s); conos.forEach((c, i) => { c.rotation.z = Math.sin(s * 0.6 + i) * 0.35; c.rotation.x = Math.cos(s * 0.5 + i * 2) * 0.2; if (camA == 'menu') c.material.color.setHSL((s * .05 + i * .2) % 1, 1, .6); });
   caraSigue(); R.render(S, cam); }
 requestAnimationFrame(loop);
-window.ESC = { camara, caja, abre, apaga, mia, reset, panel, telefono, fiesta, habla: on => { jes.setHabla(on); }, gesto: g => jes.gesto(g), get camA() { return camA; }, listo: true };
+window.ESC = { camara, caja, abre, apaga, mia, reset, panel, telefono, fiesta, habla: on => { jes.setHabla(on); }, gesto: g => jes.gesto(g), get camA() { return camA; }, listo: true,
+  /* v1.1: acceso para extras (multijugador, casting, escenas, cámara libre, tienda) */
+  T, S, R, cam, CAMS, jes, mesa, CJ, conos, onFrame: f => FR.push(f), mirar: (p, l, inst) => { camA = 'x'; tPos.set(...p); tLook.set(...l); if (inst) { cam.position.copy(tPos); look.copy(tLook); } } };
 window.dispatchEvent(new Event('esc-listo'));
 { const qs = new URLSearchParams(location.search); if (qs.get('cam')) { document.getElementById('menu').style.display = 'none'; fiesta(false); if (qs.get('habla')) jes.setHabla(true); if (qs.get('tel')) telefono(true); if (qs.get('gesto')) setInterval(() => jes.gesto(qs.get('gesto')), 2000); setTimeout(() => camara(qs.get('cam'), true), 200); } }
