@@ -69,10 +69,10 @@ function ir(p){ pant=p; camMenu(); vzm.pause(); { const v=document.getElementByI
   if(p=='hist') return historia(c);
   if(p=='help') return como(c);
   if(p=='credits'){ c.className='col text'; c.append(el('h2','','Créditos'), el('div','mtext',`
-<p><b>¡Allá tú! · El juego</b> v1.1 PRUEBA — juego de fans hecho por <b>Ikeriano</b>.</p>
+<p><b>¡Allá tú! · El juego</b> v1.2 PRUEBA — juego de fans hecho por <b>Ikeriano</b>.</p>
 <p>Copia de la <b>edición en DVD interactivo de ¡Allá tú!</b>, presentada por <b>Jesús Vázquez</b>: 20 cajas, sus frases, las animaciones de apertura de las cajas, la sintonía y los efectos.</p>
 <p>Basado en el concurso <b>¡Allá tú!</b> de <b>Telecinco</b> (Gestmusic), versión española de <i>Deal or No Deal</i> (Endemol).</p>
-<p><b>v1.1 PRUEBA</b> 🆕: menú y extras como en ¡Ahora Caigo! (multijugador, casting, cámara libre, escenas, chat, tienda de monedas) y «El videojuego» con tokens y perfiles, inspirado en lo que Iker vio de @adrianvegatv. Todo lo nuevo va marcado 🆕 INVENTADO.</p>
+<p><b>v1.2 PRUEBA</b> 🆕: menú y extras como en ¡Ahora Caigo! (multijugador, casting, cámara libre, escenas, chat, tienda de monedas) y «El videojuego» con tokens y perfiles, inspirado en lo que Iker vio de @adrianvegatv. Todo lo nuevo va marcado 🆕 INVENTADO.</p>
 <p>Voz nueva en castellano de España con Piper (es_ES davefx), con las frases reales de Jesús en el DVD. No se ha clonado la voz de nadie.</p>
 <p>Plató 3D con Three.js (MIT). Cuerpo del presentador: Microsoft Rocketbox (MIT); cara de Jesús sacada de los fotogramas del DVD.</p>
 <p class="small">Juego no oficial, sin ánimo de lucro. Todas las marcas pertenecen a sus dueños.</p>`), atras('main')); return; }

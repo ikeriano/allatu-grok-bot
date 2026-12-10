@@ -19,16 +19,31 @@ const TOKEN=5000;
 const CFG=()=>LS('allatu_vj_cfg',{sonido:true,vozJesus:false});
 let AC=null; const ac=()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; };
 const on=()=>CFG().sonido!==false&&opc().sfx!==false;
-function tono(f,d,tp,v,t0,f2){ const a=ac(); if(!a||!on()) return; const t=a.currentTime+(t0||0), o=a.createOscillator(), g=a.createGain(); o.type=tp||'sine'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v||0.15,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+0.02); }
-function ruido(d,v,t0,hp){ const a=ac(); if(!a||!on()) return; const n=a.sampleRate*d, b=a.createBuffer(1,n,a.sampleRate), x=b.getChannelData(0); for(let i=0;i<n;i++) x[i]=(Math.random()*2-1)*(1-i/n); const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); f.type='bandpass'; f.frequency.value=hp||1200; g.gain.value=v||0.2; s.buffer=b; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime+(t0||0)); }
-const SFX={ whoosh:()=>{ ruido(0.35,0.25,0,900); tono(300,0.3,'sine',0.05,0,900); }, clic:()=>tono(1200,0.05,'square',0.05),
-  chime:()=>[1568,1319,1047,784].forEach((f,i)=>tono(f,0.5,'triangle',0.12,i*0.11)),
-  cuerdas:(alto)=>{ const ch=alto?[196,233,294,349]:[220,262,330,440]; ch.forEach(f=>{ tono(f,1.6,'sawtooth',0.035,0); tono(f*1.005,1.6,'sawtooth',0.03,0); }); },
-  sello:()=>{ ruido(0.25,0.5,0,200); tono(90,0.3,'square',0.12); },
-  aplausos:()=>{ for(let k=0;k<3;k++) ruido(1.2,0.25,k*0.5,2500); }, fuego:()=>{ for(let k=0;k<6;k++){ tono(400+Math.random()*300,0.6,'sine',0.05,k*0.35,1600); ruido(0.3,0.15,k*0.35+0.55,3000); } } };
-let MUS=null; function musica(si){ if(MUS){ clearInterval(MUS); MUS=null; } if(!si||!on()) return; if(window.musMenu) musMenu(false); let k=0; const arp=[0,7,12,7,3,10,15,10], base=[110,110,98,98,87.3,87.3,98,98];
-  MUS=setInterval(()=>{ if(!on()||!$('#vj')||$('#vj.juego')){ clearInterval(MUS); MUS=null; return; } const b=Math.floor(k/8)%8;
-    if(k%4===0){ tono(150,0.18,'sine',0.25,0,45); } if(k%4===2) ruido(0.05,0.08,0,7000); tono(base[b]*Math.pow(2,arp[k%8]/12)*2,0.12,'square',0.025); if(k%2===0) tono(base[b],0.2,'sawtooth',0.04); k++; },125); }
+/* ===== SONIDO 🆕 v1.2 — solo grabaciones ORIGINALES (nada sintetizado) =====
+   · audio/vj/*.mp3  → sacadas del audio del vídeo del videojuego de Adrián Vega (grabación de pantalla, ref. 8557): menú, VENDE, pase, caja final, ¡has ganado!
+   · audio/sfx/*.mp3 → del DVD interactivo original: sintonia (música del plató), oferta, abre_XX (revelación de cada premio), tecla (clic).
+   Todo pasa por AUD: WebAudio, bucles sin cortes, y un registro de eventos (?rec) para poder montar el sonido de los vídeos. */
+const AUD=(function(){ const C={}, V={}; let ID=0, MU=null, MUN=null, DK=0; const LOG=()=>window.__audlog; const now=()=>performance.timeOrigin+performance.now();
+  const log=o=>{ const l=LOG(); if(l) l.push(Object.assign({t:now()/1000},o)); };
+  async function buf(f){ if(C[f]) return C[f]; const a=ac(); C[f]=fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>a.decodeAudioData(b,ok,ko))).catch(e=>{ log({e:'fail',f}); delete C[f]; return null; }); return C[f]; }
+  function gset(v,to,ramp){ const a=ac(); if(!a||!v.g) return; const t=a.currentTime; try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value,t); v.g.gain.linearRampToValueAtTime(to,t+(ramp||0.01)); }catch(e){} v.vol=to; log({e:'gain',id:v.id,to,ramp:ramp||0.01}); }
+  function play(f,o){ o=o||{}; const a=ac(); if(!a) return null; const v={id:++ID,f,vol:o.vol==null?0.9:o.vol,music:!!o.music,off:o.off||0,dur:o.dur||0,loop:!!o.loop}; V[v.id]=v;
+    log({e:'start',id:v.id,f,vol:v.vol,off:v.off,dur:v.dur,loop:v.loop,music:v.music});
+    if(!on()) return v;
+    buf(f).then(b=>{ if(!b||v.parado) return; const s=a.createBufferSource(); s.buffer=b; s.loop=v.loop; const g=a.createGain(); g.gain.value=v.vol; s.connect(g).connect(a.destination); v.s=s; v.g=g; v.ini=a.currentTime;
+      if(v.dur&&!v.loop) s.start(0,v.off,v.dur); else s.start(0,v.off); s.onended=()=>{ delete V[v.id]; if(o.fin) o.fin(); }; if(DK&&!v.music&&o.duck!==false) duck(1); });
+    return v; }
+  function stop(v,fade){ if(!v||v.parado) return; v.parado=true; log({e:'stop',id:v.id,fade:fade||0}); if(v.g&&v.s){ const a=ac(), t=a.currentTime; try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value,t); v.g.gain.linearRampToValueAtTime(0,t+(fade||0.02)); v.s.stop(t+(fade||0.02)+0.02); }catch(e){} } delete V[v.id]; }
+  function duck(on_){ DK=on_?1:0; if(MU&&MU.g) gset(MU,on_?MU.base*0.18:MU.base,on_?0.25:0.6); }
+  const vivos=()=>Object.values(V).filter(v=>!v.music&&!v.parado&&!v.corto);
+  return { play, stop, buf, duck, get musica(){ return MUN; },
+    sfx(f,vol,o){ o=Object.assign({vol},o||{}); const v=play(f,o); if(v&&!o.corto){ if(MU) duck(true); const d=o.dur||0; v.corto=!!o.corto; if(!o.noRestaura) buf(f).then(b=>{ if(!b) return; const len=(d||Math.max(0,b.duration-(o.off||0)))*1000; setTimeout(()=>{ if(!vivos().some(x=>x!==v)) duck(false); },len+300); }); } return v; },
+    musica(n){ if(n===MUN) return; if(MU){ stop(MU,0.4); MU=null; } MUN=n||null; if(!n||!on()){ if(!on()) MUN=null; return; } if(window.musMenu) try{ musMenu(false); }catch(e){}
+      const M={menu:['audio/vj/menu_loop.mp3',0.55],tablero:['audio/sfx/sintonia.mp3',0.2]}[n]; if(!M) return; MU=play(M[0],{vol:M[1],music:true,loop:true}); MU.base=M[1]; },
+    todoOff(){ Object.values(V).forEach(v=>stop(v,0.1)); if(MU){ stop(MU,0.1); MU=null; } MUN=null; DK=0; } }; })();
+const TECLA='audio/sfx/abre_00.mp3';
+const SFX={ whoosh:()=>AUD.sfx('audio/vj/pase.mp3',0.7,{corto:true}), clic:()=>AUD.sfx(TECLA,0.35,{off:4.2,dur:0.35,corto:true,duck:false}) };
+function musica(si){ AUD.musica(si?'menu':null); }
 function perfiles(){ let L=LS('allatu_perfiles',null); if(!L||!L.length){ L=[nuevoP((opc().nombre1&&opc().nombre1!=='Jugador 1'?opc().nombre1:'IKER').toUpperCase())]; SV('allatu_perfiles',L); } return L; }
 function nuevoP(n){ return {id:Date.now()+Math.floor(Math.random()*999),nombre:n,dinero:0,tokens:0,partidas:[],visto:false}; }
 function actual(){ const L=perfiles(); const id=LS('allatu_perfil',L[0].id); return L.find(p=>p.id===id)||L[0]; }
@@ -58,30 +73,26 @@ const MODOS=[
 const IZQ=[0.1,'COMBA',1,'HULA-HOOP',10,'DIÁBOLO',50,100,200,300,600], DER=[1000,2000,3000,6000,9000,12000,15000,30000,60000,120000,300000];
 const CCAA=['Andalucía','Aragón','Asturias','Illes Balears','Canarias','Cantabria','Castilla-La Mancha','Castilla y León','Cataluña','Comunitat Valenciana','Extremadura','Galicia','La Rioja','Madrid','Murcia','Navarra','País Vasco','Ceuta','Melilla'];
 function capa(cls){ let c=$('#vj'); if(c) c.remove(); c=el('div',cls||'',null,document.body); c.id='vj'; c.onclick=e=>e.stopPropagation(); return c; }
-function fuera(){ callar(); musica(false); const c=$('#vj'); if(c) c.remove(); }
+function fuera(){ callar(); const c=$('#vj'); if(c) c.remove(); }
 function modal(html){ const o=$('#vj .vjmodal'); if(o) o.remove(); return el('div','vjmodal','<div class="in">'+html+'</div>',$('#vj')); }
 function rayas(c){ const r=el('div','vjrayas','',c); for(let i=0;i<14;i++) el('i','',null,r); el('div','vjsuelo','',c); return r; }
 function logo(c,peq){ return el('div','vjlogo'+(peq?' peq':''),'<span class="a">¡ALLÁ</span><span class="b">TÚ!</span>',c); }
 const VJ={};
 VJ.portada=()=>{ fuera(); E().camara&&E().camara('menu'); const c=capa('vjbg'); rayas(c); logo(c); el('div','vjsub2','EL VIDEOJUEGO',c);
   const j=el('button','vjazul vjdef vjgrande','JUGAR',c); j.onclick=e=>{ e.stopPropagation(); ac(); SFX.whoosh(); const p=actual(); p.visto?VJ.menu():VJ.tokens(); };
-  const m=el('button','vjmenu','☰ Menú completo (como ¡Ahora Caigo!): DVD, multijugador, casting, making of…',c); m.onclick=e=>{ e.stopPropagation(); fuera(); MENU.ir('main'); };
-  el('div','vjver','v1.1 PRUEBA · Ikeriano',c); setTimeout(()=>j.focus({preventScroll:true}),100);
-  c.addEventListener('pointerdown',()=>{ ac(); if($('#vj.vjbg')&&!MUS) musica(true); },{once:true}); if(AC&&AC.state==='running') musica(true); };
+  const m=el('button','vjmenu','☰ Menú completo (como ¡Ahora Caigo!): DVD, multijugador, casting, making of…',c); m.onclick=e=>{ e.stopPropagation(); fuera(); AUD.todoOff(); MENU.ir('main'); };
+  el('div','vjver','v1.2 PRUEBA · Ikeriano',c); setTimeout(()=>j.focus({preventScroll:true}),100);
+  c.addEventListener('pointerdown',()=>{ ac(); if($('#vj.vjbg')&&AUD.musica!=='menu') musica(true); },{once:true}); if(AC&&AC.state==='running') musica(true); };
 
 /* ARRANQUE 🆕 — como el vídeo «El arranque de ¡Allá tú! es lo más» de Adrián Vega: rayas + CARGANDO… → PULSA AQUÍ PARA COMENZAR →
    burbuja «SHOWTIME TV ESPAÑA · PRESENTA» → las rayas giran y se inclinan → una caja roja se abre con rayos y sale el logo 3D → menú con los maletines. */
-SFX.riser=()=>{ tono(180,1.6,'sawtooth',0.04,0,1400); ruido(1.6,0.12,0,1800); };
-SFX.golpe=()=>{ tono(70,0.9,'sine',0.4,0,35); ruido(0.6,0.35,0,500); [523,659,784,1047].forEach(f=>tono(f,1.1,'sawtooth',0.03)); };
-SFX.brillo=()=>[2093,2637,3136,4186,3136].forEach((f,i)=>tono(f,0.35,'sine',0.05,i*0.07));
-SFX.burbuja=()=>{ tono(220,0.4,'sine',0.15,0,880); tono(440,0.25,'sine',0.08,0.15,1320); };
 let ARR=0;
-VJ.titulo=async(op)=>{ op=op||{}; const g=++ARR; const vivo=()=>g===ARR&&$('#vj.arranque'); fuera(); E().camara&&E().camara('menu');
+VJ.titulo=async(op)=>{ op=op||{}; const g=++ARR; AUD.todoOff(); const vivo=()=>g===ARR&&$('#vj.arranque'); fuera(); E().camara&&E().camara('menu');
   const c=capa('vjbg arranque'); const r=rayas(c); r.classList.add('gira');
-  const m=el('button','vjmenu','☰ Menú completo (como ¡Ahora Caigo!)',c); m.onclick=e=>{ e.stopPropagation(); ARR++; fuera(); MENU.ir('main'); };
-  el('div','vjver','v1.1 PRUEBA · Ikeriano',c);
+  const m=el('button','vjmenu','☰ Menú completo (como ¡Ahora Caigo!)',c); m.onclick=e=>{ e.stopPropagation(); ARR++; fuera(); AUD.todoOff(); MENU.ir('main'); };
+  el('div','vjver','v1.2 PRUEBA · Ikeriano',c);
   const salta=()=>{ if(g!==ARR) return; ARR++; ac(); SFX.whoosh(); fin(); };
-  const fin=()=>{ const p=actual(); musica(false); if(!p.visto) VJ.tokens(); else VJ.menu(true); };
+  const fin=()=>{ const p=actual(); if(!p.visto) VJ.tokens(); else VJ.menu(true); };
   // 1 · CARGANDO…
   const ld=el('div','vjcarga','<span>CARGANDO…</span><div class="bar"><i></i></div>',c);
   const pre=['audio/x/vj_tokens.mp3','img/jesus.jpg'].map(u=>fetch(u).catch(()=>0)); await Promise.race([Promise.all(pre),sleep(2500)]); await sleep(op.rapido?300:1800); if(!vivo()) return;
@@ -90,17 +101,17 @@ VJ.titulo=async(op)=>{ op=op||{}; const g=++ARR; const vivo=()=>g===ARR&&$('#vj.
   const pul=el('button','vjpulsa vjdef','PULSA AQUÍ PARA COMENZAR',c); setTimeout(()=>pul.focus({preventScroll:true}),50);
   await new Promise(res=>{ const go=e=>{ if(e){ e.stopPropagation(); } removeEventListener('keydown',kd,true); res(); }; const kd=e=>{ if(/Enter| |OK|Select/.test(e.key)||e.keyCode===13){ e.preventDefault(); go(); } };
     pul.onclick=go; c.addEventListener('pointerdown',ev=>{ if(ev.target===m) return; go(); },{once:true}); addEventListener('keydown',kd,true); if(op.auto) setTimeout(go,1200); });
-  if(!vivo()) return; ac(); pul.remove(); SFX.whoosh();
+  if(!vivo()) return; ac(); pul.remove(); musica(true);
   c.onclick=e=>{ e.stopPropagation(); if(c.classList.contains('fase3')) salta(); };
   addEventListener('keydown',function sk(e){ if(g!==ARR){ removeEventListener('keydown',sk,true); return; } if(/Enter| |Escape|Backspace/.test(e.key)&&c.classList.contains('fase3')){ e.preventDefault(); e.stopPropagation(); removeEventListener('keydown',sk,true); salta(); } },true);
   // 3 · SHOWTIME TV ESPAÑA PRESENTA
   setTimeout(()=>c.classList.add('fase3'),700);
   const st=el('div','vjshow','<div class="bola"><div class="aro"></div><b>SHOW</b><b class="t2">TIME</b><small>TV ESPAÑA</small></div><div class="pres">'+[...'PRESENTA'].map((l,i)=>`<i style="animation-delay:${0.55+i*0.07}s">${l}</i>`).join('')+'</div>',c);
-  SFX.burbuja(); setTimeout(()=>vivo()&&SFX.brillo(),600); await sleep(2900); if(!vivo()) return;
+  SFX.whoosh(); await sleep(2900); if(!vivo()) return;
   // 4 · las rayas giran / se inclinan, caja roja, rayos y logo
-  st.classList.add('sale'); r.classList.add('vuelta'); SFX.riser(); await sleep(900); if(!vivo()) return; st.remove();
+  st.classList.add('sale'); r.classList.add('vuelta'); SFX.whoosh(); await sleep(900); if(!vivo()) return; st.remove();
   const cj=el('div','vjcajaA','<div class="ray"></div><div class="cuerpo"><span class="tapa"></span></div>',c); await sleep(1000); if(!vivo()) return;
-  cj.classList.add('abre'); SFX.golpe(); musica(true); const lg=logo(c); lg.classList.add('sale3d'); await sleep(2600); if(!vivo()) return;
+  cj.classList.add('abre'); AUD.sfx('audio/vj/pase.mp3',0.95,{corto:true}); const lg=logo(c); lg.classList.add('sale3d'); await sleep(2600); if(!vivo()) return;
   // 5 · el logo sube y entran los maletines
   cj.classList.add('fuera'); lg.classList.add('sube'); await sleep(800); if(!vivo()) return; ARR++; const p=actual(); if(!p.visto) VJ.tokens(); else VJ.menu(true); };
 VJ.tokens=()=>{ const c=capa('vjbg'); rayas(c); el('div','vjtk',`<div class="pre">Os presentamos…</div><div class="big">¡LOS TOKENS!</div><div class="coin"><i class="tok xl"></i></div>
@@ -113,17 +124,17 @@ VJ.menu=(entra)=>{ const c=capa('vjbg'+(entra?' entra':'')); rayas(c); const p=a
   m1.onclick=e=>{ e.stopPropagation(); SFX.clic(); VJ.ajustes(); }; m2.onclick=e=>{ e.stopPropagation(); SFX.whoosh(); VJ.modos(); };
   const pl=el('button','vjplaca',`<b>${esc(p.nombre)}</b><small>GANADO: ${fmtN(p.dinero)}</small><span class="tk"><i class="tok"></i>${p.tokens}</span>`,c); pl.onclick=e=>{ e.stopPropagation(); VJ.perfil(); };
   const i=el('button','vji','i',c); i.onclick=e=>{ e.stopPropagation(); VJ.creditos(); };
-  const mm=el('button','vjmenu','☰ Menú completo',c); mm.onclick=e=>{ e.stopPropagation(); fuera(); MENU.ir('main'); };
+  const mm=el('button','vjmenu','☰ Menú completo',c); mm.onclick=e=>{ e.stopPropagation(); fuera(); AUD.todoOff(); MENU.ir('main'); };
   setTimeout(()=>m2.focus({preventScroll:true}),100); };
 VJ.creditos=()=>{ const m=modal(`<h3>¡ALLÁ TÚ! · EL VIDEOJUEGO</h3><p>Este videojuego es una adaptación no oficial del concurso televisivo <b>¡ALLÁ TÚ!</b> (Telecinco, Gestmusic; formato <i>Deal or No Deal</i> de Endemol).</p>
-  <p>Hecho por <b>Ikeriano</b> con Grok Bot, inspirado en el videojuego de ¡Allá tú! que está preparando <b>Adrián Vega</b> (Showtime TV España). Código, gráficos y sonidos propios.</p><p class="nt">Juego de fans, sin ánimo de lucro. Las marcas pertenecen a sus dueños.</p>`);
+  <p>Hecho por <b>Ikeriano</b> con Grok Bot, inspirado en el videojuego de ¡Allá tú! que está preparando <b>Adrián Vega</b> (Showtime TV España). Código y gráficos propios.</p><p class="nt">Sonido: música y efectos grabados del videojuego de Adrián Vega (menú, VENDE, caja final, ¡has ganado!) y del DVD interactivo de ¡Allá tú! (sintonía, oferta, apertura de cajas, clic). Las voces son Piper es_ES.</p><p class="nt">Juego de fans, sin ánimo de lucro. Las marcas pertenecen a sus dueños.</p>`);
   const b=el('button','vjazul vjdef','VOLVER',m.firstChild); b.onclick=e=>{ e.stopPropagation(); m.remove(); }; b.focus({preventScroll:true}); };
 VJ.ajustes=()=>{ const cf=CFG(); const m=modal('<h3>AJUSTES</h3>'); const w=m.firstChild;
   const fila=(t,k)=>{ const r=el('div','vjaj','<span>'+t+'</span>',w); const si=el('button','tbtn'+(cf[k]?' sel':''),'SÍ',r), no=el('button','tbtn'+(!cf[k]?' sel':''),'NO',r);
     const pon=v=>{ cf[k]=v; SV('allatu_vj_cfg',cf); si.classList.toggle('sel',v); no.classList.toggle('sel',!v); if(k==='sonido') musica(v); }; si.onclick=e=>{ e.stopPropagation(); pon(true); }; no.onclick=e=>{ e.stopPropagation(); pon(false); }; };
   fila('SONIDO','sonido'); fila('VOZ DE JESÚS 🆕','vozJesus');
   const b=el('button','vjrojo','BORRAR PERFIL',w); b.onclick=e=>{ e.stopPropagation(); VJ.borrar(); };
-  const o=el('button','tbtn','⚙ Más opciones (rótulos, tienda, gráficos…)',w); o.onclick=e=>{ e.stopPropagation(); fuera(); MENU.ir('options'); };
+  const o=el('button','tbtn','⚙ Más opciones (rótulos, tienda, gráficos…)',w); o.onclick=e=>{ e.stopPropagation(); fuera(); AUD.todoOff(); MENU.ir('options'); };
   const x=el('button','vjazul vjdef','CERRAR',w); x.onclick=e=>{ e.stopPropagation(); m.remove(); }; x.focus({preventScroll:true}); };
 VJ.borrar=()=>{ const p=actual(); const m=modal(`<h3>¿BORRAR EL PERFIL ${esc(p.nombre)}?</h3><p>Se borran sus partidas, su dinero y sus tokens de este móvil.</p>`); const r=el('div','row','',m.firstChild);
   const s=el('button','vjrojo','SÍ, BORRAR',r), n=el('button','vjazul vjdef','NO',r); s.onclick=e=>{ e.stopPropagation(); borraP(p); VJ.menu(); }; n.onclick=e=>{ e.stopPropagation(); m.remove(); }; n.focus({preventScroll:true}); };
@@ -167,17 +178,23 @@ function arriba(t){ const b=$('#vjban'); if(b){ b.innerHTML=t; b.style.display=t
 function timer(s){ const t=$('#vjtimer'); if(!t) return; clearInterval(G.ti); if(!s){ t.style.display='none'; return; } let k=s; t.style.display='block'; t.textContent=k; G.ti=setInterval(()=>{ k--; t.textContent=Math.max(0,k); if(k<=0) clearInterval(G.ti); },1000); }
 function elegir(){ return new Promise(r=>{ G.esperando=i=>{ G.esperando=null; clearTimeout(G.tm); timer(0); SFX.clic(); r(i); }; setTimeout(()=>{ const b=$('#vjgrid button:not([disabled])'); b&&b.focus({preventScroll:true}); },50);
   if(G.modo==='reloj'){ timer(10); G.tm=setTimeout(()=>{ const l=[...Array(G.N).keys()].filter(i=>!G.ab.includes(i)&&i!==G.mia); G.esperando&&G.esperando(pick(l)); },10000); } }); }
-async function vuela(desde,hacia,ms){ const a=desde.getBoundingClientRect(), b=hacia.getBoundingClientRect(); const f=desde.cloneNode(true); f.classList.add('vuela'); f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; $('#vj').appendChild(f);
-  SFX.whoosh(); await sleep(30); f.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${Math.min(3,b.height/a.height)})`; await sleep(ms||600); f.remove(); }
+async function vuela(desde,hacia,ms,mudo){ const a=desde.getBoundingClientRect(), b=hacia.getBoundingClientRect(); const f=desde.cloneNode(true); f.classList.add('vuela'); f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; $('#vj').appendChild(f);
+  if(!mudo) SFX.whoosh(); await sleep(30); f.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${Math.min(3,b.height/a.height)})`; await sleep(ms||600); f.remove(); }
+const AMS_DVD=[0.1,0.5,1,5,30,50,100,300,600,900,1500,3000,6000,12000,24000,30000,60000,120000,240000,600000];
+function idxDVD(v){ const x=eur(v); if(v==='NEGRA') return 10; let b=0,bd=1e9; AMS_DVD.forEach((a,i)=>{ const d=Math.abs(Math.log((a+0.01)/(x+0.01))); if(d<bd){ bd=d; b=i; } }); return b; }
+/* Abrir caja: las normales suenan con la revelación original del DVD (abre_XX, un clip por premio); TU CAJA con la grabación larga original del videojuego de Adrián (whoosh · campanas · cuerdas · revelación) */
 async function abre(i,g,esMia){ const src=esMia?$('#vjpod .vjcaja'):$('#vjgrid').children[i]; const big=$('#vjbig'); big.innerHTML=`<div class="vjcaja grande"><span class="tapa"></span><span class="n">${i+1}</span><div class="carta"><div class="f">?</div><div class="b"></div></div></div>`;
-  big.style.display='flex'; big.style.visibility='hidden'; await vuela(src,big.firstChild,650); chk(g); big.style.visibility='visible'; const v=valor(i), cj=big.firstChild; $('.carta .b',cj).textContent=fmt(v); if(G.am[i]==='NEGRA') cj.classList.add('negra'); if(eur(v)>=15000) cj.classList.add('alto');
-  SFX.chime(); await sleep(500); cj.classList.add('abierta'); await sleep(650); cj.classList.add('girada'); SFX.cuerdas(eur(v)>=15000); await sleep(1500); chk(g); big.style.display='none'; big.innerHTML=''; }
+  if(G.vv){ AUD.stop(G.vv,0.35); G.vv=null; } const v=valor(i);
+  const clip=esMia?{f:'audio/vj/caja_final.mp3',lid:4800,flip:7250,fin:8300}:{f:'audio/sfx/abre_'+String(idxDVD(v)).padStart(2,'0')+'.mp3',lid:1800,flip:2400,fin:4300};
+  const snd=AUD.sfx(clip.f,0.9,{}); const t0=performance.now(); setTimeout(()=>AUD.stop(snd,0.45),clip.fin-450);
+  big.style.display='flex'; big.style.visibility='hidden'; await vuela(src,big.firstChild,650,true); chk(g); big.style.visibility='visible'; const cj=big.firstChild; $('.carta .b',cj).textContent=fmt(v); if(G.am[i]==='NEGRA') cj.classList.add('negra'); if(eur(v)>=15000) cj.classList.add('alto');
+  await sleep(Math.max(0,clip.lid-(performance.now()-t0))); chk(g); cj.classList.add('abierta'); await sleep(650); cj.classList.add('girada'); await sleep(Math.max(0,clip.fin-(performance.now()-t0))); chk(g); big.style.display='none'; big.innerHTML=''; }
 VJ.partida=async modo=>{ const g=++ABORT; fuera(); $('#menu').classList.add('hide'); E().fiesta(false); E().camara('general');
   let izq=IZQ.slice(), der=DER.slice(); if(modo==='c26'){ izq=[0.01].concat(izq.slice(0,6),[25],izq.slice(6)); der=[500].concat(der.slice(0,9),[90000],der.slice(9)).concat([200000]).sort((a,b)=>a-b); izq=izq.slice(0,13); der=der.slice(0,13); }
   if(modo==='millon') der[der.length-1]=1000000; const N=izq.length+der.length; let am=izq.concat(der); if(modo==='negra'){ const k=Math.floor(Math.random()*N); const quita=am[k]; am[k]='NEGRA'; izq=izq.filter(v=>v!==quita); der=der.filter(v=>v!==quita); der.push('NEGRA'); }
   am.sort(()=>Math.random()-.5);
   G={modo,N,izq,der,am,negra:pick([0.01,3,500,20000,150000]),ab:[],mia:-1,r:0,ofs:[],vend:null,com:null};
-  const c=capa('vjbg juego entra3d'); SFX.whoosh(); c.innerHTML=`<div class="vjoscuro"></div><div id="vjban"></div><div id="vjtimer"></div><div id="vjhist"></div>
+  const c=capa('vjbg juego entra3d'); SFX.whoosh(); AUD.musica('tablero'); c.innerHTML=`<div class="vjoscuro"></div><div id="vjban"></div><div id="vjtimer"></div><div id="vjhist"></div>
    <div class="vjmesa"><div id="vjL" class="vjcol"></div><div class="vjc"><div id="vjgrid"></div><div id="vjpod" class="vjpod"></div></div><div id="vjR" class="vjcol"></div></div>
    <div id="vjvend"></div><div id="vjbig"></div><div id="vjdec"></div><div id="vjsello"></div>`;
   const x=el('button','xexit','✕',c); x.onclick=e=>{ e.stopPropagation(); ABORT++; clearTimeout(G.tm); clearInterval(G.ti); fuera(); VJ.menu(); };
@@ -188,7 +205,7 @@ VJ.partida=async modo=>{ const g=++ABORT; fuera(); $('#menu').classList.add('hid
       while(k>0){ arriba(`<b>${k}</b> ${k==1?'CAJA':'CAJAS'} POR ABRIR PARA LA PRÓXIMA OFERTA`); const i=await elegir(); chk(g); $('#vjgrid').children[i].style.visibility='hidden'; await abre(i,g); G.ab.push(i); lista(); grid(); k--;
         if(window.TiendaMonedas&&eur(valor(i))<1000) try{ TiendaMonedas.evento('acierto'); }catch(e){} }
       if(quedan().length<=2) break; if(modo==='todo'&&G.r<R.length-2) continue;
-      arriba('☎ LLAMA EL BANQUERO'); tonoTel(); await sleep(1500); chk(g); const of=ofertaV(); G.ofs.push(of);
+      arriba('☎ LLAMA EL BANQUERO'); G.ov=AUD.sfx('audio/sfx/oferta.mp3',0.8,{}); await sleep(1500); chk(g); const of=ofertaV(); G.ofs.push(of);
       $('#vjhist').innerHTML='<b>HISTORIAL DE OFERTAS</b>'+G.ofs.map((o,n)=>`<span>Nº ${n+1}: ${fmtN(o)}</span>`).join('');
       if((window.OFERTAS||[]).includes(of)) voz('of_'+of,'voz');
       const sig=R[G.r+1]||1; const bots=[['ACEPTAR OFERTA',1,'vjazul'],['RECHAZAR OFERTA',0,'vjrojo']]; if(modo==='comunidad'&&quedan().length<=7) bots.splice(1,0,['🗺️ COMUNIDAD DE LA SUERTE',2,'vjoro']);
@@ -204,14 +221,13 @@ VJ.partida=async modo=>{ const g=++ABORT; fuera(); $('#menu').classList.add('hid
     try{ if(window.TiendaMonedas){ TiendaMonedas.evento('programa'); if(ganaE>=30000) TiendaMonedas.evento('victoria'); } }catch(e){}
     const o=$('#vjdec'); o.className='final'; o.style.display='flex'; o.innerHTML=`<div class="gan">¡HAS GANADO...!</div><div class="of">${typeof gana==='string'?'¡'+gana+'!':fmtN(gana)}</div>
       <div class="t2">${G.vend!=null?'Vendiste tu caja. ':''}En tu caja (${G.mia+1}) había ${fmt(en)}</div><div class="eq">+${tk} <i class="tok"></i> tokens · tienes ${p.tokens} <i class="tok"></i></div>`;
-    fuegos(); SFX.aplausos(); SFX.fuego(); if(tk>0) voz('vj_tokens_g');
+    fuegos(); AUD.sfx('audio/vj/gana.mp3',0.9,{}); if(tk>0) voz('vj_tokens_g');
     const v=el('button','vjazul vjdef','VOLVER AL MENÚ',o); v.onclick=e=>{ e.stopPropagation(); fuera(); VJ.menu(); }; v.focus({preventScroll:true});
   }catch(e){ if(e!=='abort') console.error(e); } };
-function tonoTel(){ for(let i=0;i<6;i++) tono(i%2?480:440,0.12,'sine',0.12,i*0.13); }
 function decide(html,bots,pos){ return new Promise(r=>{ const o=$('#vjdec'); o.className=pos||''; o.innerHTML=html; o.style.display='flex'; const row=el('div','row','',o);
   bots.forEach(([t,v,cls],k)=>{ const b=el('button',cls+(k===0?' vjdef':''),t,row); b.onclick=e=>{ e.stopPropagation(); fin(v); }; }); setTimeout(()=>row.firstChild.focus({preventScroll:true}),50);
-  const fin=v=>{ clearTimeout(G.tm); timer(0); o.style.display='none'; o.innerHTML=''; r(v); }; if(G.modo==='reloj'){ timer(10); G.tm=setTimeout(()=>fin(bots[bots.length-1][1]),10000); } }); }
-async function sello(){ const s=$('#vjsello'); s.textContent='VENDE'; s.className='on'; SFX.sello(); await sleep(1500); s.className=''; s.textContent=''; }
+  const fin=v=>{ if(G.ov){ AUD.stop(G.ov,0.3); G.ov=null; } clearTimeout(G.tm); timer(0); o.style.display='none'; o.innerHTML=''; r(v); }; if(G.modo==='reloj'){ timer(10); G.tm=setTimeout(()=>fin(bots[bots.length-1][1]),10000); } }); }
+async function sello(){ const s=$('#vjsello'); s.textContent='VENDE'; s.className='on'; G.vv=AUD.sfx('audio/vj/vende.mp3',0.9,{}); await sleep(1500); s.className=''; s.textContent=''; }
 function fuegos(){ const c=$('#vj'); for(let k=0;k<7;k++){ const f=el('div','vjfw','',c); f.style.left=(10+Math.random()*80)+'%'; f.style.top=(8+Math.random()*40)+'%'; f.style.animationDelay=(k*0.35)+'s'; f.style.setProperty('--c',pick(['#ffd23a','#ff2f8a','#3af0ff','#7aff6a','#fff']));
   for(let i=0;i<14;i++){ const p=el('i','',null,f); p.style.setProperty('--a',(i/14*360)+'deg'); } setTimeout(()=>f.remove(),4500); } }
 async function comunidad(g){ const ok=pick(CCAA); voz('vj_comunidad');

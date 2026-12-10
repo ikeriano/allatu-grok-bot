@@ -10,8 +10,8 @@ for it in zi.infolist():
     if n.startswith('assets/www/'): continue
     d=zi.read(n)
     if n=='AndroidManifest.xml':
-        r=bump_version_code(d,1); d,old,new=r; print('versionCode',old,'->',new)
-        a='1.0'.encode('utf-16-le'); b='1.1'.encode('utf-16-le'); assert d.count(a)>=1; d=d.replace(a,b,1); print('versionName 1.0 -> 1.1')
+        r=bump_version_code(d,2); d,old,new=r; print('versionCode',old,'->',new)
+        a='1.0'.encode('utf-16-le'); b='1.2'.encode('utf-16-le'); assert d.count(a)>=1; d=d.replace(a,b,1); print('x')
     zo.writestr(it,d,compress_type=it.compress_type)
 for root,_,fs in os.walk('www'):
     for f in sorted(fs):
@@ -20,7 +20,7 @@ for root,_,fs in os.walk('www'):
         zo.write(p,arc,compress_type=ct)
 zo.close()
 al=W+'/aligned.apk'; subprocess.run(['zipalign','-p','-f','4',un,al],check=True,env=env); os.remove(un)
-out=W+'/AllaTu-1.1-PRUEBA.apk'
+out=W+'/AllaTu-1.2-PRUEBA.apk'
 env['KSP']=kv['KS_PASS']
 subprocess.run(['apksigner','sign','--ks','/workspace/_keys/allatu-grok-bot.jks','--ks-pass','env:KSP','--key-pass','env:KSP','--ks-key-alias',kv['KEY_ALIAS'],'--out',out,al],check=True,env=env); os.remove(al)
 print(subprocess.run(['apksigner','verify','--print-certs',out],capture_output=True,text=True,env=env).stdout[:400])
